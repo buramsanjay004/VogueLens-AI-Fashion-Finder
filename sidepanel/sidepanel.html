@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VogueLens — AI Fashion Finder</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+              <path d="M11 7.5v7M7.5 11h7" opacity="0.7" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-name">VogueLens</h1>
+            <p class="brand-sub">AI Visual Fashion Finder</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-recapture-top" class="icon-btn" title="Recapture current visible tab (Alt+Shift+F)" aria-label="Recapture current visible tab">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button id="btn-nav-saved" class="icon-btn" title="Saved looks" aria-label="Saved looks">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
+          <button id="btn-nav-settings" class="icon-btn" title="API & privacy settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Phase Stepper -->
+      <nav class="phase-bar" aria-label="Workflow steps">
+        <button class="phase-pill is-active" data-view="main" data-step="1">
+          <span class="phase-num">1</span> Capture
+        </button>
+        <span class="phase-sep"></span>
+        <button class="phase-pill" data-view="main" data-step="2" id="step-pill-2">
+          <span class="phase-num">2</span> Features
+        </button>
+        <span class="phase-sep"></span>
+        <button class="phase-pill" data-view="main" data-step="3" id="step-pill-3">
+          <span class="phase-num">3</span> Shop
+        </button>
+      </nav>
+
+      <!-- Status / Error Toast Banner -->
+      <div id="banner" class="banner hidden" role="status" aria-live="polite">
+        <span id="banner-text"></span>
+        <button id="banner-close" class="banner-close" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <!-- MAIN WORKFLOW VIEW -->
+      <main id="view-main" class="view">
+        <!-- Empty State (shown before first capture) -->
+        <section id="empty-state" class="card empty-card">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+              <rect x="8" y="10" width="48" height="44" rx="10" fill="#F5ECE8" stroke="#D9C3BC" stroke-width="1.5" />
+              <path d="M26 22h12l-2 8 6 14H22l6-14-2-8Z" fill="#B84B5B" fill-opacity="0.16" stroke="#B84B5B" stroke-width="1.8" stroke-linejoin="round" />
+              <circle cx="46" cy="18" r="5" fill="#B84B5B" />
+              <path d="M44 18h4M46 16v4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>Spot an outfit? Capture in one click.</h2>
+          <p class="muted">
+            Scroll Instagram, Facebook, or Pinterest, then tap below (or press
+            <kbd>Alt+Shift+F</kbd>). Works for menswear, womenswear, and unisex fashion. Screenshots stay strictly in memory.
+          </p>
+          <button id="btn-capture-empty" class="btn btn-primary btn-block">
+            Capture Visible Tab
+          </button>
+        </section>
+
+        <!-- PHASE 1: Captured Frame & Interactive Crop -->
+        <section id="phase-1-card" class="card hidden">
+          <div class="card-head">
+            <div>
+              <div class="kicker">Phase 1 · In-Memory Preview</div>
+              <h2 class="card-title">Captured Viewport</h2>
+            </div>
+            <span id="platform-badge" class="badge badge-platform">Instagram</span>
+          </div>
+
+          <div class="meta-strip">
+            <span id="capture-meta-size" class="meta-item">RAM only</span>
+            <span class="meta-dot">·</span>
+            <span id="capture-meta-time" class="meta-item">Just now</span>
+            <span class="meta-dot">·</span>
+            <span id="capture-meta-dims" class="meta-item">—</span>
+          </div>
+
+          <!-- Interactive Canvas Cropper -->
+          <div class="crop-stage" id="crop-stage">
+            <canvas id="crop-canvas" aria-label="Drag to select the outfit region"></canvas>
+            <div class="crop-hint-overlay" id="crop-hint-overlay">Drag over the item to crop</div>
+          </div>
+
+          <div class="preset-row">
+            <button class="chip-btn" data-crop-preset="instagram">IG Post Crop</button>
+            <button class="chip-btn" data-crop-preset="center">Center</button>
+            <button class="chip-btn" data-crop-preset="full">Full Frame</button>
+            <button class="chip-btn chip-danger" id="btn-clear-ram" title="Erase captured screenshot from memory">Clear RAM</button>
+          </div>
+
+          <!-- Cropped Preview Strip + Live Stage 1 Gemini Quick-Detect -->
+          <div class="cropped-bar">
+            <div class="cropped-thumb-wrap">
+              <img id="cropped-preview-img" alt="Cropped outfit selection preview" />
+            </div>
+            <div class="cropped-info">
+              <div class="cropped-label">Ready for analysis</div>
+              <div id="cropped-dims" class="muted small">Selection preview</div>
+              <button id="btn-copy-crop" class="link-btn" type="button">Copy crop image</button>
+            </div>
+          </div>
+
+          <!-- Stage 1 Gemini AI Quick Detection Box (Outfit Type + Color) -->
+          <div id="stage1-ai-box" class="stage1-ai-box">
+            <div class="stage1-ai-head">
+              <span class="stage1-ai-title">
+                <span class="ai-spark" aria-hidden="true">✦</span>
+                Gemini Quick Detect
+              </span>
+              <div class="stage1-ai-head-right">
+                <span id="stage1-ai-badge" class="badge badge-subtle">Waiting</span>
+                <button id="btn-stage1-rescan" class="link-btn" type="button" title="Re-run Stage 1 Gemini scan on current crop">Re-scan</button>
+              </div>
+            </div>
+            <div id="stage1-ai-results" class="stage1-ai-results">
+              <span class="muted small">Capture or crop an outfit to detect its type and color.</span>
+            </div>
+            <div id="stage1-ai-note" class="stage1-ai-note hidden">
+              <span id="stage1-ai-note-text"></span>
+              <button id="btn-stage1-add-key" class="link-btn note-cta" type="button">Add Gemini Key →</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-recapture" class="btn btn-secondary">Recapture</button>
+            <button id="btn-analyze" class="btn btn-primary flex-1">
+              <span class="btn-label">Identify Outfit Features</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PHASE 2: Dress Feature Identification -->
+        <section id="phase-2-card" class="card hidden">
+          <div class="card-head">
+            <div>
+              <div class="kicker">Phase 2 · Style DNA</div>
+              <h2 class="card-title">Identified Features</h2>
+            </div>
+            <span id="analysis-provider-badge" class="badge badge-subtle">Local Estimator</span>
+          </div>
+
+          <div id="analysis-warning" class="inline-note hidden">
+            <span id="analysis-warning-text"></span>
+            <button id="btn-setup-ai-inline" class="link-btn note-cta hidden" type="button">
+              Add Gemini API Key (Enable AI Detection) →
+            </button>
+          </div>
+
+          <p id="analysis-summary" class="summary-text"></p>
+
+          <!-- Color Swatches -->
+          <div class="swatch-row" id="swatch-row"></div>
+
+          <!-- Quick Audience & Garment Confirmation (instant 1-tap fix for local mode or AI overrides) -->
+          <div class="quick-pick-box">
+            <div class="quick-pick-row">
+              <span class="filter-label">Who is it for?</span>
+              <div class="chip-scroll" id="quick-gender-chips"></div>
+            </div>
+            <div class="quick-pick-row">
+              <span class="filter-label">Item type</span>
+              <div class="chip-scroll" id="quick-garment-chips"></div>
+            </div>
+          </div>
+
+          <!-- Editable Feature Dropdown Grid -->
+          <div class="feature-grid" id="feature-grid"></div>
+
+          <!-- Style Tags -->
+          <div id="style-tags-row" class="tag-row"></div>
+
+          <!-- Smart Search Query -->
+          <div class="query-box">
+            <label for="search-query-input" class="field-label">Search query (editable)</label>
+            <div class="query-input-wrap">
+              <input id="search-query-input" type="text" placeholder="e.g. men black oversized cotton t-shirt" />
+              <button id="btn-reset-query" class="link-btn" type="button" title="Rebuild query from feature chips">Rebuild</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-save-look" class="btn btn-secondary">Save Look</button>
+            <button id="btn-search-products" class="btn btn-primary flex-1">
+              Find Similar Items
+            </button>
+          </div>
+        </section>
+
+        <!-- PHASE 3: Product Search & Recommendations -->
+        <section id="phase-3-card" class="card hidden">
+          <div class="card-head">
+            <div>
+              <div class="kicker">Phase 3 · Product Search</div>
+              <h2 class="card-title">Similar Items</h2>
+            </div>
+            <span id="search-provider-badge" class="badge badge-subtle">Direct Stores</span>
+          </div>
+
+          <div id="search-notice" class="inline-note hidden"></div>
+
+          <!-- Budget Presets -->
+          <div class="filter-group">
+            <div class="filter-label">Budget</div>
+            <div class="chip-scroll" id="budget-chips"></div>
+          </div>
+
+          <!-- Store Filter Chips -->
+          <div class="filter-group">
+            <div class="filter-label">Stores</div>
+            <div class="chip-scroll" id="store-filter-chips"></div>
+          </div>
+
+          <!-- Live Product Cards (Gemini Grounded / SerpApi Shopping / Lens) -->
+          <div id="live-products-section" class="hidden">
+            <div class="subsection-head">
+              <h3>Live Matches</h3>
+              <span id="live-products-count" class="muted small"></span>
+            </div>
+            <div id="live-products-grid" class="product-grid"></div>
+          </div>
+
+          <!-- Direct Store Search Cards (Always available, zero-key) -->
+          <div class="subsection-head">
+            <h3>Shop Directly</h3>
+            <button id="btn-open-all-stores" class="link-btn" type="button">Open all</button>
+          </div>
+          <div id="store-links-list" class="store-list"></div>
+        </section>
+
+        <footer class="privacy-foot">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Captured screenshots live only in RAM session storage and never touch disk.
+        </footer>
+      </main>
+
+      <!-- SAVED LOOKS VIEW -->
+      <section id="view-saved" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="kicker">Bookmarked Queries</div>
+              <h2 class="card-title">Saved Looks</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-back-main>Back</button>
+          </div>
+          <p class="muted small">Only style attributes and search queries are saved — never your raw screenshots.</p>
+          <div id="saved-looks-list" class="saved-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS & API VIEW -->
+      <section id="view-settings" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="kicker">Configuration</div>
+              <h2 class="card-title">API &amp; Privacy Settings</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-back-main>Back</button>
+          </div>
+
+          <div class="api-callout">
+            <strong>Official Visual Search Note</strong>
+            <p>
+              Google Lens does not offer an official public third-party API, and Bing Visual Search
+              was deprecated. VogueLens defaults to officially supported routes:
+              <strong>Gemini Vision</strong> + <strong>Google Search Grounding</strong>,
+              <strong>Google Cloud Vision</strong>, and zero-key direct links to Amazon, Myntra,
+              Flipkart &amp; AJIO. SerpApi is supported optionally for structured Shopping / Lens results.
+            </p>
+          </div>
+
+          <form id="settings-form" class="settings-form">
+            <div class="field">
+              <label class="field-label" for="set-analysis-provider">Phase 2 · Feature Identifier</label>
+              <select id="set-analysis-provider">
+                <option value="auto">Auto (Gemini → Cloud Vision → Local)</option>
+                <option value="gemini">Official Gemini Vision API</option>
+                <option value="cloud_vision">Official Google Cloud Vision API</option>
+                <option value="local">Local Color &amp; Shape Estimator (Zero key)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="set-search-provider">Phase 3 · Product Search Route</label>
+              <select id="set-search-provider">
+                <option value="auto">Auto (SerpApi → Gemini Grounded → Smart Links)</option>
+                <option value="gemini_grounded">Official Gemini + Google Search Grounding</option>
+                <option value="serpapi_shopping">SerpApi Google Shopping (Live INR prices)</option>
+                <option value="serpapi_lens">SerpApi Google Lens (Needs ImgBB key)</option>
+                <option value="smart_links">Zero-Key Direct Store Links Only</option>
+              </select>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="field-label" for="set-gemini-key">Gemini API Key <span class="opt">(official · free tier)</span></label>
+                <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get free key ↗</a>
+              </div>
+              <div class="query-input-wrap">
+                <input id="set-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
+                <button type="button" id="btn-test-gemini" class="btn btn-secondary btn-sm">Test Key</button>
+              </div>
+              <div id="gemini-test-status" class="field-status hidden" role="status"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="set-gemini-model">Gemini Model</label>
+              <input id="set-gemini-model" list="gemini-models" type="text" placeholder="gemini-3.5-flash" />
+              <datalist id="gemini-models">
+                <option value="gemini-3.5-flash"></option>
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-3.5-flash-lite"></option>
+                <option value="gemini-2.0-flash"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="set-vision-key">Google Cloud Vision API Key <span class="opt">(optional)</span></label>
+              <input id="set-vision-key" type="password" autocomplete="off" placeholder="AIza..." />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="set-serp-key">SerpApi Key <span class="opt">(optional · live product cards)</span></label>
+              <input id="set-serp-key" type="password" autocomplete="off" placeholder="Your SerpApi key" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="set-imgbb-key">ImgBB API Key <span class="opt">(only for SerpApi Lens; 10-min auto-expiry)</span></label>
+              <input id="set-imgbb-key" type="password" autocomplete="off" placeholder="Optional temporary upload key" />
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="two-col">
+              <div class="field">
+                <label class="field-label" for="set-gender">Default Category</label>
+                <select id="set-gender">
+                  <option value="auto">Auto-detect (Recommended)</option>
+                  <option value="men">Men</option>
+                  <option value="women">Women</option>
+                  <option value="unisex">Unisex</option>
+                  <option value="kids">Kids</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="set-region">Store Region</label>
+                <select id="set-region">
+                  <option value="in">India (INR)</option>
+                  <option value="us">United States</option>
+                  <option value="gb">United Kingdom</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="set-auto-analyze" />
+              <span>Auto-analyze dress features immediately after capture</span>
+            </label>
+
+            <div class="field">
+              <div class="field-label">Enabled Marketplaces</div>
+              <div class="store-checks" id="set-store-checks"></div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="btn-settings-clear-ram" class="btn btn-secondary">Clear RAM</button>
+              <button type="submit" class="btn btn-primary flex-1">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

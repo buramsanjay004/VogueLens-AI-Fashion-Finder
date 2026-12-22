@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StyleSnap — AI Visual Fashion Finder</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <div>
+            <h1>StyleSnap</h1>
+            <p class="subtitle">AI Visual Fashion Finder</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <span id="backend-dot" class="status-dot" title="Checking backend..."></span>
+          <button id="btn-settings" class="icon-btn" title="Backend & preferences" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main View -->
+      <main id="view-main" class="view">
+        <!-- Hero CTA Bar -->
+        <section class="cta-card">
+          <p class="hero-copy">
+            Spot a shirt, saree, kurti, jeans, or dress on Instagram, Facebook, Pinterest, or YouTube?
+          </p>
+          <button id="btn-find-outfit" class="btn btn-primary btn-lg">
+            <span>Find This Outfit</span>
+          </button>
+          <div class="sub-actions">
+            <button id="btn-select-item" class="btn btn-ghost btn-sm" title="Draw a box directly on the webpage if multiple outfits are visible">
+              Select Item on Page
+            </button>
+            <button id="btn-clear" class="btn btn-ghost btn-sm hidden">Clear RAM</button>
+          </div>
+        </section>
+
+        <!-- Error / Info Banner -->
+        <div id="banner" class="banner hidden" role="status"></div>
+
+        <!-- Loading Shimmer -->
+        <section id="loading-card" class="card loading-card hidden" aria-live="polite">
+          <div class="loader-ring"></div>
+          <div id="loading-text" class="loading-title">Capturing &amp; analyzing outfit in memory...</div>
+          <p class="muted small">Identifying category, colour, fabric, neck &amp; sleeves, then searching stores.</p>
+          <div class="shimmer-row"></div>
+          <div class="shimmer-grid">
+            <div class="shimmer-tile"></div>
+            <div class="shimmer-tile"></div>
+          </div>
+        </section>
+
+        <!-- Results Section -->
+        <div id="results-area" class="results-area hidden">
+          <!-- Captured Image Preview + Identified Clothing -->
+          <section class="card preview-card">
+            <div class="preview-top">
+              <div class="preview-img-wrap">
+                <img id="preview-img" alt="Captured clothing item preview" />
+              </div>
+              <div class="preview-meta">
+                <div class="pill-row">
+                  <span id="site-pill" class="pill pill-accent">Instagram</span>
+                  <span id="provider-pill" class="pill">Gemini Vision</span>
+                </div>
+                <h2 id="outfit-title" class="outfit-title">Detected Outfit</h2>
+                <p id="outfit-summary" class="muted small"></p>
+                <div class="swatch-line">
+                  <span id="primary-swatch" class="swatch-dot"></span>
+                  <span id="primary-color-label" class="small strong"></span>
+                  <span id="price-tier-label" class="pill pill-soft"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- External Transfer Transparency Notice -->
+            <div id="transfer-notice" class="notice-strip hidden"></div>
+
+            <!-- Extracted Attributes Grid -->
+            <div id="attr-grid" class="attr-grid"></div>
+
+            <!-- Quick Editable Query -->
+            <div class="query-row">
+              <input id="query-input" type="text" placeholder="Edit search query..." />
+              <button id="btn-research" class="btn btn-secondary btn-sm">Search</button>
+            </div>
+
+            <!-- Budget Filter -->
+            <div id="budget-bar" class="chip-row"></div>
+          </section>
+
+          <!-- Live Similar Product Matches -->
+          <section id="live-products-card" class="card hidden">
+            <div class="section-head">
+              <h3>Similar Products</h3>
+              <span id="live-count" class="muted small"></span>
+            </div>
+            <div id="products-grid" class="products-grid"></div>
+          </section>
+
+          <!-- Direct Marketplace Links (Amazon, Myntra, Flipkart, Ajio, Meesho) -->
+          <section class="card">
+            <div class="section-head">
+              <h3>Shop by Marketplace</h3>
+              <span class="muted small">5 stores</span>
+            </div>
+            <div id="search-notice" class="notice-strip hidden"></div>
+            <div id="store-links" class="store-links"></div>
+          </section>
+        </div>
+
+        <footer class="privacy-foot">
+          Captured in memory only on your click • Never saved to disk • No site credentials read
+        </footer>
+      </main>
+
+      <!-- Settings View -->
+      <section id="view-settings" class="view hidden">
+        <div class="card">
+          <div class="section-head">
+            <h3>Backend &amp; Preferences</h3>
+            <button id="btn-back" class="btn btn-ghost btn-sm">Back</button>
+          </div>
+          <div class="info-box">
+            <strong>Official Visual Search Note</strong>
+            Google Lens does not offer an official public API. StyleSnap routes requests through your
+            local FastAPI backend using Gemini Vision, optional Google Cloud Vision, SerpApi Shopping/Lens,
+            and direct links for Amazon, Myntra, Flipkart, Ajio &amp; Meesho.
+          </div>
+
+          <form id="settings-form" class="form">
+            <label class="field">
+              <span>FastAPI Backend URL</span>
+              <input id="set-backend-url" type="url" required placeholder="http://127.0.0.1:8000" />
+            </label>
+            <label class="field">
+              <span>Vision Provider</span>
+              <select id="set-vision">
+                <option value="auto">Auto (Gemini → Cloud Vision → Local)</option>
+                <option value="gemini">Gemini Vision API</option>
+                <option value="cloud_vision">Google Cloud Vision API</option>
+                <option value="local">Local Color Analyzer (No external transfer)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Search Provider</span>
+              <select id="set-search">
+                <option value="auto">Auto (SerpApi → Gemini Grounded → Direct Links)</option>
+                <option value="serpapi_shopping">SerpApi Google Shopping</option>
+                <option value="serpapi_lens">SerpApi Google Lens (Needs ImgBB)</option>
+                <option value="gemini_grounded">Gemini + Google Search Grounding</option>
+                <option value="smart_links">Direct Store Links Only</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Gender Override</span>
+              <select id="set-gender">
+                <option value="auto">Auto-detect (Recommended)</option>
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+                <option value="unisex">Unisex</option>
+                <option value="kids">Kids</option>
+              </select>
+            </label>
+            <div id="backend-health-box" class="health-box small">Checking backend status...</div>
+            <div class="form-actions">
+              <button type="button" id="btn-check-health" class="btn btn-secondary btn-sm">Check Backend</button>
+              <button type="submit" class="btn btn-primary btn-sm flex-1">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

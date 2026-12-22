@@ -1,0 +1,20 @@
+# Core API server
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+
+# Async HTTP client for Gemini / Cloud Vision / SerpApi
+httpx>=0.27.2,<1.0.0
+
+# In-memory image processing (never writes images to disk)
+Pillow>=11.0.0,<13.0.0
+
+# Optional PostgreSQL support (only used if DATABASE_URL is configured)
+SQLAlchemy>=2.0.35,<3.0.0
+# Uncomment when connecting to PostgreSQL:
+# psycopg[binary]>=3.2.0,<4.0.0
+
+# Testing
+pytest>=8.3.0,<9.0.0

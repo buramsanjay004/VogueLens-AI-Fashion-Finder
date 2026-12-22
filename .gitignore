@@ -1,0 +1,28 @@
+# Secrets & local environment variables (NEVER commit real API keys!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node / Editor / OS files
+node_modules/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Generated zip archives & extracted duplicate copies
+*.zip
+VogueLens-AI-Fashion-Finder/
+VogueLens-AI-Fashion-Finder-*/
+StyleSnap-FullStack-*/
+All-Fashion-Finder-Projects/
